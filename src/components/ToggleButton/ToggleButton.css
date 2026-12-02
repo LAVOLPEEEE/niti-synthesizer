@@ -1,0 +1,21 @@
+.ToggleButton {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 15px;
+  color: var(--text);
+  background-color: var(--panel-light);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover:not(.active) {
+    border-color: var(--muted);
+  }
+
+  &.active {
+    color: var(--night);
+    background-color: var(--snow);
+    border-color: var(--snow);
+    cursor: default;
+  }
+}

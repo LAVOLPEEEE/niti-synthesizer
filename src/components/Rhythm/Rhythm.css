@@ -1,0 +1,85 @@
+.Rhythm {
+  .scroll {
+    overflow-x: auto;
+  }
+
+  .board {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 560px;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rowName {
+    min-height: 30px;
+    padding: 0 8px;
+    font-size: 15px;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+      background: #ffffff0d;
+    }
+  }
+
+  .beats {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .beat {
+    height: 30px;
+    background: #0b0f12;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+
+    &.bar {
+      border-left-color: #4a5a61;
+    }
+
+    &.on {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    &.current {
+      border-color: var(--flame);
+    }
+
+    &.on.current {
+      box-shadow: 0 0 12px #ffb54a99;
+    }
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .volume {
+    width: 200px;
+  }
+}

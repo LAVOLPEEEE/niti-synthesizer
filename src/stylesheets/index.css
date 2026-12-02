@@ -1,0 +1,344 @@
+.Container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 36px);
+}
+
+/* ---------- шапка ---------- */
+
+.Header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title transport'
+    'globals globals';
+  align-items: end;
+  gap: 18px 24px;
+
+  .titleBlock {
+    grid-area: title;
+  }
+
+  .greeting {
+    margin-top: 8px;
+    font-size: 17px;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .transport {
+    grid-area: transport;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .globals {
+    grid-area: globals;
+    display: grid;
+    grid-template-columns: auto minmax(200px, 360px);
+    align-items: center;
+    justify-content: start;
+    gap: 14px 40px;
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+}
+
+/* ---------- сцена и мост ---------- */
+
+.stageRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.BridgePanel .knobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+
+.sectionTitle {
+  margin-top: 6px;
+  margin-bottom: -8px;
+}
+
+.rowTitle {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.voicesRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.lowerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* ---------- адаптив ---------- */
+
+@media (max-width: 1150px) {
+  .lowerRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .Header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'title'
+      'transport'
+      'globals';
+
+    .transport {
+      justify-content: flex-start;
+    }
+
+    .globals {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .stageRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.soundStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--snow);
+  background: #5a0f13;
+  border: 1px solid var(--red);
+  border-radius: 999px;
+  cursor: pointer;
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red-light);
+  }
+
+  &.on {
+    color: var(--muted);
+    background: transparent;
+    border-color: var(--line);
+    cursor: default;
+
+    .dot {
+      background: #7fd18b;
+    }
+  }
+}
+
+.keysHint {
+  font-size: 15px;
+  color: var(--muted);
+
+  kbd {
+    padding: 0 5px;
+    font: inherit;
+    font-size: 14px;
+    border: 1px solid #3b4950;
+    border-radius: 3px;
+  }
+}
+
+.rite {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: linear-gradient(120deg, #1d1214, var(--panel) 55%);
+  border: 1px solid #4a1f22;
+  border-radius: var(--radius);
+
+  &.active {
+    border-color: var(--red);
+    box-shadow: 0 0 30px #b3141b33;
+  }
+
+  .riteHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    h2 {
+      font-size: 30px;
+    }
+
+    p {
+      max-width: 720px;
+      margin-top: 6px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+  }
+
+  .parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    li {
+      padding: 6px 12px;
+      font-size: 14px;
+      color: var(--muted);
+      background: #0b0f12;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transition: all 0.3s;
+
+      &.done {
+        color: #7d898e;
+        border-color: #3a2a20;
+      }
+
+      &.now {
+        color: var(--night);
+        background: var(--flame);
+        border-color: var(--flame);
+      }
+    }
+  }
+}
+
+.rite .riteList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rite .riteCard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  text-align: left;
+  background: #0b0f12;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.3s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--muted);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &.selected {
+    border-color: var(--flame);
+    box-shadow: 0 0 18px #ffb54a26;
+  }
+
+  .name {
+    font-family: var(--display);
+    font-size: 20px;
+    color: var(--snow);
+  }
+
+  .what {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .meta {
+    font-size: 13px;
+    color: #7d898e;
+  }
+}
+
+@media (max-width: 1000px) {
+  .rite .riteList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rite .riteList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.napevy {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+
+  .napev {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px;
+    text-align: left;
+    background: #0b0f12;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--red);
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.3s;
+
+    &:hover {
+      border-color: var(--muted);
+      border-left-color: var(--red-light);
+    }
+
+    &.active {
+      border-color: var(--red);
+      box-shadow: 0 0 20px #b3141b44;
+    }
+
+    .name {
+      font-family: var(--display);
+      font-size: 20px;
+      color: var(--snow);
+    }
+
+    .what {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .tempo {
+      font-size: 13px;
+      color: #7d898e;
+    }
+  }
+}

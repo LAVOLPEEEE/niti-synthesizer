@@ -1,0 +1,21 @@
+@import 'stylesheets/vars.css';
+@import 'stylesheets/reset.css';
+@import 'stylesheets/fonts.css';
+@import 'stylesheets/basics.css';
+@import 'stylesheets/index.css';
+
+@import 'components/Button/Button.css';
+@import 'components/ToggleButton/ToggleButton.css';
+@import 'components/ToggleButtonSet/ToggleButtonSet.css';
+@import 'components/Slider/Slider.css';
+@import 'components/Input/Input.css';
+@import 'components/Panel/Panel.css';
+@import 'components/Welcome/Welcome.css';
+@import 'components/Screen/Screen.css';
+@import 'components/CreaturePads/CreaturePads.css';
+@import 'components/Recorder/Recorder.css';
+@import 'components/Steps/Steps.css';
+@import 'components/VoicePanel/VoicePanel.css';
+@import 'components/ChoirPanel/ChoirPanel.css';
+@import 'components/Rhythm/Rhythm.css';
+@import 'components/Bridge/Bridge.css';

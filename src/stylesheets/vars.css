@@ -1,0 +1,27 @@
+:root {
+  /* ночь и лес */
+  --night: #0b0f12;
+  --pine: #121a1d;
+  --panel: #141c20;
+  --panel-light: #1b2529;
+  --line: #2a363c;
+  --fog: #8c9aa1;
+
+  /* снег и текст */
+  --snow: #e4e9eb;
+  --text: #dfe5e3;
+  --muted: #9aa6ab;
+
+  /* нить и лён */
+  --red: #b3141b;
+  --red-light: #d4252c;
+  --linen: #d8cfbb;
+  --thread-black: #141414;
+  --thread-white: #fbfaf5;
+
+  /* огонь */
+  --flame: #ffb54a;
+
+  --radius: 8px;
+  --display: 'Ruslan Display', Georgia, serif;
+}

@@ -1,0 +1,58 @@
+.Steps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.Step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  .cell {
+    width: 100%;
+    max-width: 38px;
+    aspect-ratio: 1;
+    padding: 0;
+    background: #0b0f12;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      box-shadow 0.15s;
+
+    &:hover {
+      border-color: var(--muted);
+    }
+
+    &.active {
+      background: radial-gradient(circle, var(--red-light) 30%, var(--red) 70%);
+      border-color: var(--red);
+    }
+
+    &.current {
+      border-color: var(--flame);
+    }
+
+    &.active.current {
+      box-shadow: 0 0 14px #ffb54a99;
+    }
+  }
+
+  .pitch {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 18px;
+    height: 64px;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
+
+  .degree {
+    font-size: 13px;
+    color: var(--muted);
+  }
+}

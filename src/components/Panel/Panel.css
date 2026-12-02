@@ -1,0 +1,30 @@
+.Panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+
+  &.glowing {
+    border-color: #6b4a2a;
+    box-shadow: 0 0 24px #ffb54a1f;
+  }
+
+  .panelHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .panelHint {
+    margin-top: -6px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+}

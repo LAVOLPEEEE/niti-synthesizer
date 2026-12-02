@@ -1,0 +1,98 @@
+.Bridge {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .surface {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: crosshair;
+    touch-action: none;
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .river {
+    animation: riverFlow 6s linear infinite;
+  }
+
+  .edge {
+    position: absolute;
+    font-size: 14px;
+    pointer-events: none;
+
+    &.left {
+      left: 10px;
+      top: 8px;
+      color: #10171a;
+      font-weight: 700;
+    }
+
+    &.right {
+      right: 10px;
+      top: 8px;
+      color: var(--snow);
+      font-weight: 700;
+    }
+
+    &.top {
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+      color: #dfe5e3b3;
+    }
+  }
+
+  .thumb {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin: 0 0 -13px -13px;
+    border: 2px solid var(--snow);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% 60%,
+      #fff3d0,
+      var(--flame) 45%,
+      #c2410c
+    );
+    box-shadow: 0 0 18px #ffb54acc;
+    pointer-events: none;
+    transition: box-shadow 0.2s;
+  }
+
+  &.active .thumb {
+    box-shadow: 0 0 28px #ffd27aff;
+  }
+
+  .readout {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    color: var(--muted);
+
+    b {
+      color: var(--snow);
+    }
+  }
+}
+
+@keyframes riverFlow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Bridge .river {
+    animation: none;
+  }
+}

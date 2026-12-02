@@ -1,0 +1,12 @@
+.Input {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 17px;
+  text-align: center;
+  color: var(--text);
+  background: var(--night);
+  border: 1px solid #3b4950;
+  border-radius: 6px;
+}
