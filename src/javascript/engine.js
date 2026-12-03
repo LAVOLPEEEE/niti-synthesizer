@@ -213,6 +213,19 @@ function fadeOut(param, time, timeConstant) {
 function createSvecha(channel) {
   const output = nativeOutput(channel)
   const params = { wax: 0.15, ring: 0.5, metal: 0.5 }
+  // звенят одновременно не больше восьми колокольчиков: самый старый плавно глушим
+  const live = []
+  const MAX_BELLS = 8
+
+  function release(item, at) {
+    if (item.stopped) return
+    item.stopped = true
+    clearTimeout(item.timer)
+    fadeOut(item.env.gain, at, 0.04)
+    item.oscillators.forEach((osc) => osc.stop(at + 0.3))
+    const index = live.indexOf(item)
+    if (index >= 0) live.splice(index, 1)
+  }
 
   function bell(f, time, velocity) {
     const ctx = creatures.ctx
@@ -246,11 +259,19 @@ function createSvecha(channel) {
     env.gain.linearRampToValueAtTime(0.2 * velocity, time + attack)
     env.gain.setTargetAtTime(0, time + attack, decay)
 
-    const end = time + attack + decay * 6
-    ;[carrier, modulator, partial].forEach((osc) => {
-      osc.start(time)
-      osc.stop(end)
-    })
+    // к этому моменту звон уже тише −45 дБ: дальше держать генераторы незачем,
+    // иначе в быстрых местах их набирается под сотню и браузер не успевает (звук «пукает»)
+    const end = time + attack + decay * 4
+    const oscillators = [carrier, modulator, partial]
+    oscillators.forEach((osc) => osc.start(time))
+
+    while (live.length >= MAX_BELLS) release(live[0], time)
+    const item = { env, oscillators, stopped: false }
+    item.timer = setTimeout(
+      () => release(item, Math.max(end, ctx.currentTime)),
+      Math.max(0, (end - ctx.currentTime) * 1000)
+    )
+    live.push(item)
     return env
   }
 
@@ -456,7 +477,7 @@ function createMaidens(channel, options = {}) {
           })
         }
         fadeOut(env.gain, at, 0.16)
-        sources.forEach((source) => source.stop(at + 1.2))
+        sources.forEach((source) => source.stop(at + 0.85))
       }
     }
     if (duration != null) handle.stop(time + duration)
@@ -700,7 +721,7 @@ function createGul(channel) {
     out.gain.setTargetAtTime(0, time + duration, 0.25)
     ;[saw, sine].forEach((osc) => {
       osc.start(time)
-      osc.stop(time + duration + 1.6)
+      osc.stop(time + duration + 1.3)
     })
   }
 
@@ -753,7 +774,7 @@ function createVarga(channel) {
     env.gain.linearRampToValueAtTime(0.9 * velocity, time + 0.004)
     env.gain.setTargetAtTime(0, time + 0.01, decay)
     reed.start(time)
-    reed.stop(time + decay * 6 + 0.1)
+    reed.stop(time + decay * 4 + 0.1)
   }
 
   return {
@@ -1402,13 +1423,14 @@ const CREATURE_SOUNDS = {
   },
 
   ryazhenyi(time) {
-    syllable(time, 56, 50, 2.4, 'o', 0.6, {
+    // рычание ряженого на октаву выше: на 50 Гц оно звучало как «пук»
+    syllable(time, 112, 100, 2.4, 'o', 0.5, {
       rasp: 0.5,
       raspFrequency: 500,
       attack: 0.25,
       pan: 0.5
     })
-    syllable(time + 0.2, 84, 76, 2, 'u', 0.3, { attack: 0.3, pan: 0.5 })
+    syllable(time + 0.2, 168, 150, 2, 'u', 0.25, { attack: 0.3, pan: 0.5 })
     for (let k = 0; k < 14; k++) {
       blip(
         time + Math.random() * 2.2,
@@ -1548,18 +1570,18 @@ const darkness = { level: 0.5 }
 
 function buildDarkness() {
   darkness.gain = new Tone.Gain(0).connect(nav.bus)
-  const filter = new Tone.Filter({ type: 'lowpass', frequency: 260, Q: 3 })
-  const breathing = new Tone.LFO(0.05, 140, 420)
+  const filter = new Tone.Filter({ type: 'lowpass', frequency: 500, Q: 1 })
+  const breathing = new Tone.LFO(0.05, 320, 900)
     .connect(filter.frequency)
     .start()
   filter.connect(darkness.gain)
 
   ;[
-    ['D2', -8],
-    ['D2', 7],
-    ['A2', -3],
-    ['D3', 4],
-    ['Eb3', -5]
+    ['D3', -3],
+    ['D3', 3],
+    ['A3', -2],
+    ['D4', 2],
+    ['Eb4', -4]
   ].forEach(([note, cents], i) => {
     const osc = new Tone.Oscillator({
       type: 'sawtooth',
@@ -1576,7 +1598,7 @@ function buildDarkness() {
 export function setDarkness(value) {
   darkness.level = value
   if (darkness.gain)
-    darkness.gain.gain.rampTo(value * 0.35 * (1 + nav.value * 0.8), 0.5)
+    darkness.gain.gain.rampTo(value * 0.22 * (1 + nav.value * 0.4), 0.5)
 }
 
 // --- Гадания. Каждое возвращает, через сколько секунд показать ответ ---
@@ -1598,7 +1620,7 @@ export function oracleMirror() {
   if (!ready) return 0
   const time = creatures.ctx.currentTime + 0.05
   whisper(2.5)
-  syllable(time + 0.3, 110, 98, 2.6, 'u', 0.8, { attack: 1.2, makeup: 4 })
+  syllable(time + 0.3, 147, 131, 2.6, 'u', 0.7, { attack: 1.2, makeup: 3 })
   blip(time + 1.4, 1760, 1740, 1.8, 0.18, -0.3)
   blip(time + 1.45, 2637, 2600, 1.6, 0.12, 0.3)
   setTimeout(() => whisper(2.5), 1200)
@@ -1620,7 +1642,7 @@ export function oracleGate(comes) {
   const end = time + steps * 0.62
   if (comes) {
     for (let k = 0; k < 3; k++) {
-      blip(end + 0.5 + k * 0.42, 95, 55, 0.18, 0.5, 0)
+      blip(end + 0.5 + k * 0.42, 190, 120, 0.14, 0.35, 0)
       hiss(end + 0.5 + k * 0.42, 0.08, 600, 300, 0.2, 0)
     }
     return end - time + 1.9
@@ -1651,7 +1673,7 @@ export function setNav(value) {
   setDarkness(darkness.level)
   if (!nav.bus) return
   nav.filter.frequency.rampTo(14000 * Math.pow(600 / 14000, value), 0.1)
-  nav.vibrato.depth.rampTo(value * 0.35, 0.1)
+  nav.vibrato.depth.rampTo(value * 0.12, 0.1)
   nav.delay.wet.rampTo(value * 0.45, 0.1)
   nav.reverb.wet.rampTo(
     Math.min(0.85, 0.15 + nav.fata * 0.5 + value * 0.3),
@@ -1695,7 +1717,8 @@ export function lookBack() {
   if (!ready) return
   reversedUntil = Tone.now() + Tone.Time('1m').toSeconds()
   const time = creatures.ctx.currentTime
-  blip(time, 70, 28, 1.2, 0.5, 0)
+  blip(time, 240, 120, 1.2, 0.2, 0)
+  hiss(time, 1.2, 1400, 300, 0.12, 0)
   whisper()
 }
 
