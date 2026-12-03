@@ -134,16 +134,22 @@ function unlockMobileAudio() {
 function build() {
   Tone.getTransport().bpm.value = 84
 
-  master = new Tone.Volume(-9)
+  master = new Tone.Volume(-10)
   const compressor = new Tone.Compressor(-16, 3)
   const limiter = new Tone.Limiter(-1)
   // самые низы срезаем: колонки ноутбука их всё равно не играют, а от них «пукают»
   const rumble = new Tone.Filter({
     type: 'highpass',
-    frequency: 45,
+    frequency: 70,
     rolloff: -24
   })
-  master.chain(rumble, compressor, limiter, Tone.getDestination())
+  // область 80–150 Гц тоже чуть прижимаем: гул и барабаны остаются, но динамик не «хлопает»
+  const lowShelf = new Tone.Filter({
+    type: 'lowshelf',
+    frequency: 160,
+    gain: -5
+  })
+  master.chain(rumble, lowShelf, compressor, limiter, Tone.getDestination())
 
   waveform = new Tone.Waveform(512)
   recorder = new Tone.Recorder()
@@ -652,7 +658,15 @@ function createSheptunya(channel) {
 // ГУЛ — низкий гул: пила через резонансный фильтр, который закрывается за время ноты,
 // под ней чистый синус для глубины
 function createGul(channel) {
-  const output = nativeOutput(channel)
+  // свой срез низа: сам гул слышен по обертонам, а «пукающая» основа на 73 Гц убрана
+  const output = creatures.ctx.createGain()
+  output.gain.value = 1
+  const lowCut = creatures.ctx.createBiquadFilter()
+  lowCut.type = 'highpass'
+  lowCut.frequency.value = 95
+  lowCut.Q.value = 0.6
+  output.connect(lowCut)
+  Tone.connect(lowCut, channel)
   const params = { wax: 0.2, depth: 0.5, growl: 0.4 }
 
   function drone(f, time, duration) {
@@ -663,7 +677,7 @@ function createGul(channel) {
 
     const filter = ctx.createBiquadFilter()
     filter.type = 'lowpass'
-    filter.Q.value = 1.5 + params.growl * 6
+    filter.Q.value = 0.8 + params.growl * 2.5
     filter.frequency.setValueAtTime(300 + params.depth * 1200, time)
     filter.frequency.exponentialRampToValueAtTime(320, time + duration + 0.4)
     filter.connect(out)
@@ -675,14 +689,14 @@ function createGul(channel) {
     saw.connect(filter)
 
     const sine = ctx.createOscillator()
-    sine.frequency.value = f
+    sine.frequency.value = f * 2
     sine.detune.value = navDetune()
     const sineGain = ctx.createGain()
-    sineGain.gain.value = 0.6
+    sineGain.gain.value = 0.35
     sine.connect(sineGain)
     sineGain.connect(out)
 
-    out.gain.linearRampToValueAtTime(0.24, time + 0.03 + params.wax * 0.4)
+    out.gain.linearRampToValueAtTime(0.2, time + 0.08 + params.wax * 0.4)
     out.gain.setTargetAtTime(0, time + duration, 0.25)
     ;[saw, sine].forEach((osc) => {
       osc.start(time)
@@ -1057,16 +1071,16 @@ function buildRitual() {
     pitchDecay: 0.05,
     octaves: 3,
     envelope: { attack: 0.001, decay: 0.45, sustain: 0, release: 0.2 }
-  }).chain(new Tone.Filter(60, 'highpass'), out)
-  udar.volume.value = -1
+  }).chain(new Tone.Filter(75, 'highpass'), out)
+  udar.volume.value = -5
 
   // Барабан — большой обрядовый барабан с хлёстким шлепком
   const baraban = new Tone.MembraneSynth({
     pitchDecay: 0.05,
     octaves: 2,
-    envelope: { attack: 0.001, decay: 0.6, sustain: 0, release: 0.3 }
-  }).connect(out)
-  baraban.volume.value = -2
+    envelope: { attack: 0.002, decay: 0.45, sustain: 0, release: 0.3 }
+  }).chain(new Tone.Filter(85, 'highpass'), out)
+  baraban.volume.value = -6
   const slap = new Tone.NoiseSynth({
     noise: { type: 'pink' },
     envelope: { attack: 0.001, decay: 0.05, sustain: 0 }
@@ -1090,7 +1104,7 @@ function buildRitual() {
   ritual.play = {
     udar: (time) => udar.triggerAttackRelease('C2', '16n', time),
     baraban: (time) => {
-      baraban.triggerAttackRelease('E2', '8n', time)
+      baraban.triggerAttackRelease('A2', '8n', time)
       slap.triggerAttackRelease(0.04, time)
     },
     hlopok: (time) => {
